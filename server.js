@@ -12,14 +12,31 @@ import path from "path";
 import crypto from "crypto";
 import { pipeline } from "stream/promises";
 import { fileURLToPath } from "url";
-import serviceAccount from "./firebase-service-account.json" with {
-  type: "json"
-};
 dotenv.config();
 
 // =====================================================
 // FIREBASE ADMIN INITIALIZATION
 // =====================================================
+
+dotenv.config();
+
+const firebaseServiceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+if (!firebaseServiceAccount) {
+  throw new Error(
+    "FIREBASE_SERVICE_ACCOUNT environment variable is missing"
+  );
+}
+
+let serviceAccount;
+
+try {
+  serviceAccount = JSON.parse(firebaseServiceAccount);
+} catch (error) {
+  throw new Error(
+    "Invalid Firebase service account JSON: " + error.message
+  );
+}
 
 const firebaseApp = initializeApp({
   credential: cert(serviceAccount),
@@ -30,6 +47,7 @@ const firebaseApp = initializeApp({
 const db = getDatabase(firebaseApp);
 const auth = getAuth(firebaseApp);
 
+console.log("Firebase Admin initialized successfully!");
 // =====================================================
 // SERVER CONFIGURATION
 // =====================================================
