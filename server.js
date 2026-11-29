@@ -12,7 +12,6 @@ import path from "path";
 import crypto from "crypto";
 import { pipeline } from "stream/promises";
 import { fileURLToPath } from "url";
-dotenv.config();
 
 // =====================================================
 // FIREBASE ADMIN INITIALIZATION
@@ -78,7 +77,7 @@ if (
 ) {
   throw new Error("Missing required .env configuration");
 }
-const FILES_DIR = path.join(__dirname, "files");
+const FILES_DIR = process.env.UPLOAD_DIR || "/tmp/files";
 
 fs.mkdirSync(FILES_DIR, { recursive: true });
 
